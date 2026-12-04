@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Corporativo Gigabyte - Seguimiento de Orden</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-100 min-h-screen flex flex-col justify-between font-sans">
+
+  <!-- Encabezado -->
+  <header class="bg-blue-900 text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div>
+        <h1 class="text-xl font-bold tracking-wide">CORPORATIVO GIGABYTE</h1>
+        <p class="text-xs text-blue-200">Expertos en Reparación de Computadoras y Celulares</p>
+      </div>
+      <a href="panel.html" class="text-xs bg-blue-700 hover:bg-blue-600 px-3 py-2 rounded font-semibold transition">
+        Acceso Sucursales
+      </a>
+    </div>
+  </header>
+
+  <!-- Buscador Cliente -->
+  <main class="max-w-xl w-full mx-auto px-4 my-8">
+    <div class="bg-white rounded-xl shadow-lg p-6 border-t-4 border-blue-600">
+      <h2 class="text-lg font-bold text-slate-800 mb-1">Consulta el estatus de tu equipo</h2>
+      <p class="text-sm text-slate-500 mb-5">Ingresa el número de orden de tu nota y los últimos 4 dígitos de tu teléfono.</p>
+
+      <form id="form-buscar" class="space-y-4">
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Número de Orden (Folio)</label>
+          <input type="text" id="input-folio" placeholder="Ej. 546" required
+            class="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold uppercase text-slate-600 mb-1">Últimos 4 dígitos de tu celular</label>
+          <input type="text" id="input-tel" maxlength="4" placeholder="Ej. 3756" required
+            class="w-full border border-slate-300 rounded-lg px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-blue-600" />
+        </div>
+        <button type="submit"
+          class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-3 rounded-lg shadow transition">
+          Consultar Orden
+        </button>
+      </form>
+
+      <p id="msg-error" class="hidden mt-4 text-sm text-red-600 bg-red-50 p-3 rounded-lg font-medium"></p>
+    </div>
+
+    <!-- Resultado de la Orden -->
+    <div id="resultado-card" class="hidden mt-6 bg-white rounded-xl shadow-lg p-6 space-y-5">
+      <div class="flex justify-between items-start border-b pb-4">
+        <div>
+          <span class="text-xs font-bold text-blue-700 uppercase" id="res-sucursal">SUCURSAL</span>
+          <h3 class="text-xl font-extrabold text-slate-800" id="res-equipo">EQUIPO</h3>
+          <p class="text-sm text-slate-600" id="res-servicio">Servicio</p>
+        </div>
+        <span id="res-estatus" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
+          ESTATUS
+        </span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 text-sm bg-slate-50 p-3 rounded-lg">
+        <div>
+          <p class="text-xs text-slate-500">Cliente</p>
+          <p class="font-semibold text-slate-800" id="res-cliente">-</p>
+        </div>
+        <div>
+          <p class="text-xs text-slate-500">Saldo / Total</p>
+          <p class="font-semibold text-slate-800" id="res-saldo">$0</p>
+        </div>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase text-slate-500 mb-1">Condiciones de recepción</h4>
+        <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded border" id="res-obs">-</p>
+      </div>
+
+      <div>
+        <h4 class="text-xs font-bold uppercase text-slate-500 mb-2">Bitácora de Seguimiento Técnico</h4>
+        <div id="res-tickets" class="space-y-2 text-sm"></div>
+      </div>
+
+      <a id="btn-whatsapp" href="#" target="_blank"
+        class="block text-center w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg shadow transition">
+        Contactar a Sucursal por WhatsApp
+      </a>
+    </div>
+  </main>
+
+  <footer class="text-center text-xs text-slate-400 py-4">
+    Corporativo Gigabyte &copy; 2026 - Sistema de Seguimiento Multi-Sucursal
+  </footer>
+
+  <script src="app.js"></script>
+  <script>
+    document.getElementById('form-buscar').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const folio = document.getElementById('input-folio').value.trim();
+      const tel = document.getElementById('input-tel').value.trim();
+      const errEl = document.getElementById('msg-error');
+      const cardEl = document.getElementById('resultado-card');
+
+      errEl.classList.add('hidden');
+      cardEl.classList.add('hidden');
+
+      const { data: orden, error } = await db
+        .from('ordenes')
+        .select('*')
+        .eq('folio', folio)
+        .eq('telefono_ultimos4', tel)
+        .single();
+
+      if (error || !orden) {
+        errEl.textContent = 'No se encontró ninguna orden con ese folio y teléfono. Verifica los datos de tu nota.';
+        errEl.classList.remove('hidden');
+        return;
+      }
+
+      document.getElementById('res-sucursal').textContent = orden.sucursal;
+      document.getElementById('res-equipo').textContent = orden.equipo;
+      document.getElementById('res-servicio').textContent = 'Servicio: ' + orden.servicio;
+      document.getElementById('res-cliente').textContent = orden.cliente_nombre;
+      document.getElementById('res-obs').textContent = orden.observaciones || 'Sin observaciones adicionales.';
+
+      const restante = Number(orden.total) - Number(orden.anticipo);
+      document.getElementById('res-saldo').textContent = `Total: $${orden.total} | Restante: $${restante}`;
+
+      const badge = document.getElementById('res-estatus');
+      badge.textContent = orden.estatus;
+      badge.className = orden.estatus.includes('EXITO')
+        ? 'px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-800'
+        : 'px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800';
+
+      // Cargar bitácora (tickets)
+      const { data: tickets } = await db
+        .from('bitacora_tickets')
+        .select('*')
+        .eq('folio_orden', folio)
+        .order('created_at', { ascending: false });
+
+      const ticketsDiv = document.getElementById('res-tickets');
+      ticketsDiv.innerHTML = (tickets && tickets.length)
+        ? tickets.map(t => `
+            <div class="p-3 bg-blue-50 border-l-4 border-blue-600 rounded">
+              <p class="text-slate-800">${t.comentario}</p>
+              <p class="text-[11px] text-slate-500 mt-1">${new Date(t.created_at).toLocaleString()} - ${t.experto}</p>
+            </div>`).join('')
+        : '<p class="text-xs text-slate-400">Aún no hay actualizaciones registradas en bitácora.</p>';
+
+      // Botón WhatsApp
+      const textoWa = encodeURIComponent(`Hola ${orden.sucursal}, consulto sobre mi orden #${orden.folio} (${orden.equipo}).`);
+      document.getElementById('btn-whatsapp').href = `https://wa.me/?text=${textoWa}`;
+
+      cardEl.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel Operativo Multi-Sucursal - Gigabyte</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body class="bg-slate-100 min-h-screen font-sans">
+
+  <header class="bg-slate-900 text-white shadow">
+    <div class="max-w-6xl mx-auto px-4 py-4 flex justify-between items-center">
+      <div>
+        <h1 class="text-lg font-bold">PANEL OPERATIVO MULTI-SUCURSAL</h1>
+        <p class="text-xs text-slate-400">Sincronización de Órdenes y Cotizador Rápido</p>
+      </div>
+      <a href="index.html" class="text-xs bg-blue-600 hover:bg-blue-500 px-3 py-2 rounded font-semibold">
+        Ver Portal Cliente
+      </a>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-6 grid md:grid-cols-2 gap-6">
+
+    <!-- COLUMNA 1: Registrar / Actualizar Orden y Bitácora -->
+    <section class="bg-white p-6 rounded-xl shadow space-y-5">
+      <h2 class="text-base font-bold text-slate-800 border-b pb-2">1. Alta / Actualización Rápida de Orden</h2>
+
+      <form id="form-orden" class="space-y-3 text-sm">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-600">No. Orden (Folio ExpertSoft)</label>
+            <input type="text" id="o-folio" required placeholder="Ej. 547" class="w-full border rounded p-2" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600">Sucursal</label>
+            <select id="o-sucursal" class="w-full border rounded p-2"></select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-600">Nombre del Cliente</label>
+            <input type="text" id="o-cliente" required placeholder="Nombre completo" class="w-full border rounded p-2" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600">Últimos 4 dígitos Teléfono</label>
+            <input type="text" id="o-tel" maxlength="4" required placeholder="Ej. 2997" class="w-full border rounded p-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-600">Equipo (Marca/Modelo/Color)</label>
+            <input type="text" id="o-equipo" required placeholder="Ej. REDMI 9 MORADO" class="w-full border rounded p-2" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600">Servicio / Diagnóstico</label>
+            <input type="text" id="o-servicio" required placeholder="Ej. CAMBIO PANTALLA" class="w-full border rounded p-2" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="text-xs font-bold text-slate-600">Estatus Actual</label>
+            <select id="o-estatus" class="w-full border rounded p-2"></select>
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600">Total ($)</label>
+            <input type="number" id="o-total" value="0" class="w-full border rounded p-2" />
+          </div>
+          <div>
+            <label class="text-xs font-bold text-slate-600">Anticipo ($)</label>
+            <input type="number" id="o-anticipo" value="0" class="w-full border rounded p-2" />
+          </div>
+        </div>
+
+        <div>
+          <label class="text-xs font-bold text-slate-600">Observaciones físicas</label>
+          <input type="text" id="o-obs" placeholder="Condiciones estéticas del equipo" class="w-full border rounded p-2" />
+        </div>
+
+        <button type="submit" class="w-full bg-blue-700 hover:bg-blue-800 text-white font-bold py-2.5 rounded-lg">
+          Guardar / Actualizar Orden
+        </button>
+      </form>
+
+      <!-- Agregar Nota / Ticket -->
+      <div class="border-t pt-4">
+        <h3 class="text-sm font-bold text-slate-700 mb-2">Agregar Avance (Ticket) a una Orden</h3>
+        <form id="form-ticket" class="space-y-2 text-sm">
+          <div class="grid grid-cols-2 gap-2">
+            <input type="text" id="t-folio" placeholder="Folio de Orden (Ej. 546)" required class="border rounded p-2" />
+            <input type="text" id="t-experto" placeholder="Nombre del Experto" required class="border rounded p-2" />
+          </div>
+          <input type="text" id="t-comentario" placeholder="Ej. Pieza instalada, equipo en pruebas..." required class="w-full border rounded p-2" />
+          <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2 rounded-lg">
+            Publicar Avance al Cliente
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- COLUMNA 2: Buscador Rápido de Compatibilidades + Órdenes Recientes -->
+    <div class="space-y-6">
+      <section class="bg-white p-6 rounded-xl shadow space-y-4">
+        <h2 class="text-base font-bold text-slate-800 border-b pb-2">2. Buscador Rápido de Compatibilidades (Mostrador)</h2>
+        <input type="text" id="buscar-comp" placeholder="Escribe modelo (Ej. A05, G22, A15)..."
+          class="w-full border border-slate-300 rounded-lg p-2.5 text-sm focus:ring-2 focus:ring-blue-600" />
+        <div id="lista-comp" class="space-y-2 text-sm max-h-56 overflow-y-auto"></div>
+      </section>
+
+      <section class="bg-white p-6 rounded-xl shadow space-y-3">
+        <h2 class="text-base font-bold text-slate-800 border-b pb-2">3. Últimas Órdenes Registradas</h2>
+        <div id="lista-ordenes" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+      </section>
+    </div>
+
+  </main>
+
+  <script src="app.js"></script>
+  <script>
+    async function inicializar() {
+      // Llenar estatus
+      const selEst = document.getElementById('o-estatus');
+      ESTATUS_LISTA.forEach(e => selEst.innerHTML += `<option value="${e}">${e}</option>`);
+
+      // Cargar sucursales
+      const { data: sucs } = await db.from('sucursales').select('*');
+      const selSuc = document.getElementById('o-sucursal');
+      if (sucs) sucs.forEach(s => selSuc.innerHTML += `<option value="${s.nombre}">${s.nombre}</option>`);
+
+      cargarOrdenes();
+      buscarCompatibilidades('');
+    }
+
+    async function cargarOrdenes() {
+      const { data } = await db.from('ordenes').select('*').order('updated_at', { ascending: false }).limit(10);
+      const cont = document.getElementById('lista-ordenes');
+      cont.innerHTML = (data || []).map(o => `
+        <div class="p-2.5 border rounded flex justify-between items-center bg-slate-50">
+          <div>
+            <span class="font-bold text-blue-800">#${o.folio}</span> - <b>${o.equipo}</b> (${o.sucursal})
+            <p class="text-slate-500">${o.cliente_nombre} | Tel: ****${o.telefono_ultimos4}</p>
+          </div>
+          <span class="px-2 py-1 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">${o.estatus}</span>
+        </div>
+      `).join('');
+    }
+
+    async function buscarCompatibilidades(texto) {
+      let query = db.from('compatibilidades').select('*');
+      if (texto) query = query.ilike('compatibles', `%${texto}%`);
+      const { data } = await query;
+      document.getElementById('lista-comp').innerHTML = (data || []).map(c => `
+        <div class="p-3 border rounded-lg bg-amber-50/50 flex justify-between items-center">
+          <div>
+            <p class="font-bold text-slate-800">${c.accesorio}</p>
+            <p class="text-xs text-slate-600">Modelos: <b>${c.compatibles}</b></p>
+          </div>
+          <span class="font-extrabold text-emerald-700 text-base">$${c.precio_sugerido}</span>
+        </div>
+      `).join('');
+    }
+
+    document.getElementById('buscar-comp').addEventListener('input', (e) => buscarCompatibilidades(e.target.value));
+
+    document.getElementById('form-orden').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const payload = {
+        folio: document.getElementById('o-folio').value.trim(),
+        sucursal: document.getElementById('o-sucursal').value,
+        cliente_nombre: document.getElementById('o-cliente').value.trim().toUpperCase(),
+        telefono_ultimos4: document.getElementById('o-tel').value.trim(),
+        equipo: document.getElementById('o-equipo').value.trim().toUpperCase(),
+        servicio: document.getElementById('o-servicio').value.trim().toUpperCase(),
+        estatus: document.getElementById('o-estatus').value,
+        total: Number(document.getElementById('o-total').value),
+        anticipo: Number(document.getElementById('o-anticipo').value),
+        observaciones: document.getElementById('o-obs').value.trim().toUpperCase(),
+        updated_at: new Date().toISOString()
+      };
+      const { error } = await db.from('ordenes').upsert(payload, { onConflict: 'folio' });
+      if (error) alert('Error: ' + error.message);
+      else { alert('Orden guardada y sincronizada en la nube.'); cargarOrdenes(); }
+    });
+
+    document.getElementById('form-ticket').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const { error } = await db.from('bitacora_tickets').insert({
+        folio_orden: document.getElementById('t-folio').value.trim(),
+        experto: document.getElementById('t-experto').value.trim().toUpperCase(),
+        comentario: document.getElementById('t-comentario').value.trim()
+      });
+      if (error) alert('Error: ' + error.message);
+      else { alert('Avance publicado en la bitácora del cliente.'); e.target.reset(); }
+    });
+
+    inicializar();
+  </script>
+</body>
+</html>
